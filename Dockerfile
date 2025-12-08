@@ -25,7 +25,7 @@ RUN apt-get update && apt-get install -y \
     libxml2-dev \
     libssl-dev \
     libcurl4-openssl-dev \
-    # AWS CLI (optional but useful)
+    # AWS CLI
     awscli \
     # Clean up to reduce image size
     && apt-get clean \
@@ -68,7 +68,3 @@ EXPOSE 8501
 # Default command (can be overridden)
 CMD ["python", "run_all.py"]
 
-# Alternative commands:
-# Run ETL only: docker run mvc-pipeline python test_full_preprocess_script.py
-# Run dashboard: docker run -p 8501:8501 mvc-pipeline streamlit run streamlit_mvc.py
-# Interactive shell: docker run -it mvc-pipeline /bin/bash
