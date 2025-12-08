@@ -1,6 +1,6 @@
 # NYC MVC Injury Prediction Pipeline
-Patrick McGrath
-DACSS690 Data Engineering
+#Patrick McGrath
+#DACSS690 Data Engineering
 A data pipeline for predicting injuries in NYC motor vehicle collisions using logistic regression.
 
 ## Overview
