@@ -1,0 +1,88 @@
+# Docker Compose Configuration for MVC Pipeline
+# This makes it easier to run the containerized pipeline
+#
+# Usage:
+#   docker-compose up          # Run the pipeline
+#   docker-compose up dashboard # Run just the dashboard
+#   docker-compose down        # Stop and remove containers
+
+version: '3.8'
+
+services:
+  # Main pipeline service
+  pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mvc-pipeline:latest
+    container_name: mvc-pipeline
+    
+    # Environment variables
+    environment:
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-us-east-1}
+      - MVC_S3_BUCKET=${MVC_S3_BUCKET:-dacss690mvc}
+      - MVC_DATA_LIMIT=${MVC_DATA_LIMIT:-50000}
+    
+    # Mount volumes for data persistence
+    volumes:
+      # Persist generated data
+      - ./data:/app/data
+      # Persist logs
+      - ./logs:/app/logs
+      # Mount AWS credentials (alternative to env vars)
+      - ~/.aws:/root/.aws:ro
+    
+    # Override default command if needed
+    # command: python test_full_preprocess_script.py
+    
+    # Network mode
+    network_mode: bridge
+    
+    # Restart policy
+    restart: on-failure
+    
+  # Streamlit dashboard service (optional)
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mvc-pipeline:latest
+    container_name: mvc-dashboard
+    
+    # Override default command to run Streamlit
+    command: streamlit run streamlit_mvc.py --server.address=0.0.0.0
+    
+    # Environment variables
+    environment:
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-us-east-1}
+      - MVC_S3_BUCKET=${MVC_S3_BUCKET:-dacss690mvc}
+    
+    # Mount volumes
+    volumes:
+      - ~/.aws:/root/.aws:ro
+    
+    # Expose Streamlit port
+    ports:
+      - "8501:8501"
+    
+    # Only start when explicitly requested
+    profiles:
+      - dashboard
+    
+    # Restart policy
+    restart: unless-stopped
+
+# Define shared volumes (optional - for named volumes)
+volumes:
+  data:
+  logs:
+
+# Notes:
+# - AWS credentials can be provided via environment variables or mounted from ~/.aws
+# - Set environment variables in a .env file (see .env.example)
+# - Run specific services: docker-compose up pipeline OR docker-compose up dashboard
+# - Run both: docker-compose --profile dashboard up
